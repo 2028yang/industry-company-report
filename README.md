@@ -4,6 +4,8 @@
 
 这是 [WorkBuddy](https://www.workbuddy.cn/) 的 Skill：由 AI 在对话中调用，自动联网核实公司身份、检索公开资料，按固定四章框架写成中文报告。
 
+**关键词 / Keywords**：行业研究报告 · 产业链拆解 · 上下游分析 · 竞品对标 · 公司对标分析 · 事实与推演 · 尽调报告 · AI Agent Skill · 技能包 ｜ industry report · industry chain · supply chain analysis · competitive benchmarking · company analysis · due diligence · AI agent skill · WorkBuddy skill
+
 ## 触发方式
 
 ```
