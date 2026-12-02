@@ -1,0 +1,158 @@
+{
+  "schema_version": "1",
+  "capabilities": [
+    "运行环境自检",
+    "公开资料检索与公司核验",
+    "产业链与对标分析",
+    "固定框架报告生成"
+  ],
+  "dependencies": [
+    {
+      "id": "python-runtime",
+      "type": "runtime",
+      "required": false,
+      "auth_type": "none",
+      "capabilities": ["运行环境自检"],
+      "checks": [
+        {
+          "id": "python-version",
+          "type": "python",
+          "required": false,
+          "min_version": "3.10"
+        }
+      ],
+      "setup": {
+        "official_home_url": "https://www.python.org/",
+        "official_docs_url": "https://docs.python.org/3/",
+        "download_url": "https://www.python.org/downloads/",
+        "steps": [
+          "仅在需要机器自检时安装 Python 3.10 或更高版本。",
+          "从官方下载页获取安装包，并确认 python 命令可用。"
+        ],
+        "verify": "运行检查器的运行环境自检功能，确认解释器版本达到 3.10。",
+        "security": "只读取解释器版本，不读取凭据，不修改系统配置。",
+        "verified_at": "2026-12-02",
+        "applies_to_version": "1.0.0"
+      },
+      "degradation": [
+        {
+          "capability": "运行环境自检",
+          "trigger": "Python 不存在、版本低于 3.10 或检查器无法运行",
+          "fallback": "跳过机器自检，直接尝试一次最小公开资料检索并记录实际结果",
+          "user_input": "",
+          "limitations": "运行环境未经完整机器检查，不声明自检通过",
+          "evidence_label": "未验证",
+          "recovery": "安装或升级 Python 后重新运行检查器",
+          "stop_condition": "仅在用户要求正式环境认证且检查器无法运行时停止"
+        }
+      ]
+    },
+    {
+      "id": "public-network",
+      "type": "network",
+      "required": true,
+      "auth_type": "none",
+      "capabilities": [
+        "公开资料检索与公司核验",
+        "产业链与对标分析",
+        "固定框架报告生成"
+      ],
+      "checks": [
+        {
+          "id": "public-web-probe",
+          "type": "url",
+          "required": true,
+          "url": "https://www.workbuddy.cn/",
+          "method": "HEAD",
+          "expected_status": [200, 204]
+        }
+      ],
+      "setup": {
+        "official_home_url": "https://www.workbuddy.cn/",
+        "official_docs_url": "https://www.workbuddy.cn/docs/workbuddy/Overview",
+        "steps": [
+          "确认当前 WorkBuddy 会话能够执行公开网页检索。",
+          "若网络受限，恢复网络、代理或宿主联网权限后重新检查。"
+        ],
+        "verify": "运行匿名 HTTPS 探测，再执行一次最小只读公开资料检索。",
+        "security": "只访问公开资料，不读取浏览器 Cookie，不发送本地文件、个人信息或凭据。",
+        "verified_at": "2026-12-02",
+        "applies_to_version": "1.0.0"
+      },
+      "degradation": [
+        {
+          "capability": "公开资料检索与公司核验",
+          "trigger": "网络不可用、持续超时、检索服务故障或公开资料无法访问",
+          "fallback": "使用用户提供的公司官网信息、公告、年报或可信工商资料核验主体",
+          "user_input": "公司全名及足以唯一识别主体的材料",
+          "limitations": "不能验证当前全部公开信息，结论受用户材料范围和时间限制",
+          "evidence_label": "未验证",
+          "recovery": "恢复网络或检索服务后重新核验",
+          "stop_condition": "没有材料且公司身份无法唯一核实时停止"
+        },
+        {
+          "capability": "产业链与对标分析",
+          "trigger": "行业或对标公司的公开资料无法检索或关键字段缺失",
+          "fallback": "仅使用已获取资料和用户补充材料进行同口径比较，缺失处改为定性描述",
+          "user_input": "可补充行业报告、公司公告或对标数据",
+          "limitations": "不能形成完整量化对比，代表公司不足五家时不凑数",
+          "evidence_label": "部分验证",
+          "recovery": "恢复检索或补充原始资料后重跑受影响环节",
+          "stop_condition": "核心产业链关系或对标主体无法核实时停止相关结论"
+        },
+        {
+          "capability": "固定框架报告生成",
+          "trigger": "联网研究不可用但仍保留部分可信材料",
+          "fallback": "按固定模板整理已有事实与推演，并在对应小节披露资料范围",
+          "user_input": "足以支撑核心结论的年报、公告和行业资料",
+          "limitations": "不代表当前完整行业研究，不使用模型记忆填补事实空缺",
+          "evidence_label": "部分验证",
+          "recovery": "恢复公开检索后更新数据和结论",
+          "stop_condition": "材料不足以支撑标的身份、主行业和核心对标时停止生成正式报告"
+        }
+      ]
+    }
+  ],
+  "functional_degradations": [
+    {
+      "capability": "运行环境自检",
+      "trigger": "本地 Python 或匿名网络探测不可用",
+      "fallback": "记录未执行项，并以一次真实公开检索判断研究能力",
+      "user_input": "",
+      "limitations": "不声明机器自检通过，实际检索仍可能受服务状态影响",
+      "evidence_label": "未验证",
+      "recovery": "恢复 Python 或网络后重新执行检查器",
+      "stop_condition": "用户要求正式环境认证且无法执行必要检查时停止"
+    },
+    {
+      "capability": "公开资料检索与公司核验",
+      "trigger": "公司重名、资料冲突、来源不可达或主体无法唯一识别",
+      "fallback": "优先原始披露，必要时只追问公司全名、股票代码或官网中的一项",
+      "user_input": "一个可唯一识别标的公司的信息",
+      "limitations": "未核验前不输出公司位置与对标结论",
+      "evidence_label": "未验证",
+      "recovery": "补充识别信息或恢复原始资料访问后重检",
+      "stop_condition": "仍无法唯一识别或确认真实存在时停止"
+    },
+    {
+      "capability": "产业链与对标分析",
+      "trigger": "数据口径不一致、权威排名缺失、代表公司不足或比较指标未披露",
+      "fallback": "披露口径和限制，改为定性比较；代表公司按真实可核实数量列出",
+      "user_input": "可选的补充报告或原始数据",
+      "limitations": "不输出严格排名或无依据的精确量化结论",
+      "evidence_label": "推断",
+      "recovery": "取得同口径原始数据后重新比较",
+      "stop_condition": "只能靠虚构公司、数字或关系才能完成时停止"
+    },
+    {
+      "capability": "固定框架报告生成",
+      "trigger": "模型输出遗漏章节、混淆事实与推演、引用无法追溯或内容冗长",
+      "fallback": "只基于已核实证据按固定模板重排，逐项修复标题、标签、引用和篇幅",
+      "user_input": "",
+      "limitations": "无法核实的字段保留为未披露或公开数据不足，不自动补造",
+      "evidence_label": "部分验证",
+      "recovery": "重新执行输出自查并复核一个典型主流程",
+      "stop_condition": "无法在不编造的情况下满足核心结构和证据要求时停止"
+    }
+  ]
+}

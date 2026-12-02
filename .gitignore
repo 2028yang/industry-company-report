@@ -1,0 +1,20 @@
+# 打包产物
+*.zip
+
+# 构建中间目录
+.skill-build/
+build/
+
+# 生成的报告文件
+reports/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
